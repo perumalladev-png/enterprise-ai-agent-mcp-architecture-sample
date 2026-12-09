@@ -1,0 +1,6 @@
+[
+  { "username": "alice", "displayName": "Alice Admin",  "email": "alice@example.com", "groups": [ "Admins" ] },
+  { "username": "mark",  "displayName": "Mark Manager", "email": "mark@example.com",  "groups": [ "Managers" ] },
+  { "username": "sam",   "displayName": "Sam Sales",    "email": "sam@example.com",   "groups": [ "SalesReps" ] },
+  { "username": "vera",  "displayName": "Vera Viewer",  "email": "vera@example.com",  "groups": [ "Viewers" ] }
+]

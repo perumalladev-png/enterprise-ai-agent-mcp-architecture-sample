@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Sample AI Agent</title>
+<style>
+  body { margin: 0; font-family: Segoe UI, sans-serif; background: #0f172a; color: #e2e8f0; display: grid;
+         grid-template-columns: 1fr 380px; grid-template-rows: auto 1fr; height: 100vh; }
+  header { grid-column: 1 / -1; padding: 10px 16px; background: #111c33; border-bottom: 1px solid #1e3a5f;
+           display: flex; gap: 12px; align-items: center; }
+  main { display: flex; flex-direction: column; padding: 12px; overflow: hidden; }
+  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 75%; padding: 8px 12px; border-radius: 8px; white-space: pre-wrap; }
+  .user { align-self: flex-end; background: #1d4ed8; }
+  .bot { align-self: flex-start; background: #134e4a; }
+  form { display: flex; gap: 8px; margin-top: 8px; }
+  input, select, button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 8px; }
+  input[type=text] { flex: 1; }
+  button { cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips button { font-size: 12px; padding: 4px 8px; }
+  aside { border-left: 1px solid #1e3a5f; padding: 12px; overflow-y: auto; font-size: 13px; }
+  .step { margin: 4px 0; } .ok { color: #4ade80; } .bad { color: #f87171; }
+  pre { background: #020617; padding: 8px; border-radius: 6px; overflow-x: auto; }
+  .muted { color: #94a3b8; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Sample AI Agent</strong>
+  <span class="muted">Chat UI → Agent (Skill + MCP) → Auth/RBAC → Backend APIs</span>
+  <span style="flex:1"></span>
+  <select id="user">
+    <option value="alice">alice (Admins)</option>
+    <option value="mark">mark (Managers)</option>
+    <option value="sam" selected>sam (SalesReps)</option>
+    <option value="vera">vera (Viewers)</option>
+  </select>
+  <button id="login">Log in</button>
+  <span id="who" class="muted">not logged in</span>
+</header>
+<main>
+  <div id="log"></div>
+  <div class="chips" id="chips"></div>
+  <form id="form"><input type="text" id="msg" placeholder="Ask something…" autocomplete="off" /><button>Send</button></form>
+</main>
+<aside>
+  <h3>Trace</h3><div id="trace" class="muted">Send a message to see the pipeline.</div>
+  <h3>Tool call</h3><pre id="call">-</pre>
+  <h3>Raw result</h3><pre id="result">-</pre>
+</aside>
+<script>
+  let token = null;
+  const $ = (id) => document.getElementById(id);
+  const examples = ["who am I", "list hardware records", "show P-100", "quote P-100 qty 12 with 10%",
+    "quote P-200 qty 2 with 40%", "quote P-100 qty 5000", "start approval for P-100", "convert 1499 USD to INR"];
+
+  // Messages are rendered with textContent (never innerHTML) to avoid XSS.
+  function add(text, cls) {
+    const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text;
+    $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight;
+  }
+
+  examples.forEach((e) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = e;
+    b.onclick = () => { $("msg").value = e; $("form").requestSubmit(); };
+    $("chips").appendChild(b);
+  });
+
+  $("login").onclick = async () => {
+    const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: $("user").value }) });
+    if (!res.ok) { $("who").textContent = "login failed"; return; }
+    const body = await res.json();
+    token = body.access_token;
+    $("who").textContent = `${body.username} · ${body.groups.join(", ")} · ${body.permissions.length} permissions`;
+    add(`Logged in as ${body.username}. Permissions: ${body.permissions.join(", ")}`, "bot");
+  };
+
+  $("form").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const message = $("msg").value.trim(); if (!message) return;
+    add(message, "user"); $("msg").value = "";
+    if (!token) { add("Please log in first.", "bot"); return; }
+    const res = await fetch("/api/chat", { method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ message }) });
+    const body = await res.json();
+    if (!res.ok) { add(`Error ${res.status}: ${JSON.stringify(body.detail)}`, "bot"); return; }
+    add(body.reply, "bot");
+    $("trace").replaceChildren(...body.trace.map((s) => {
+      const d = document.createElement("div"); d.className = "step " + (s.ok ? "ok" : "bad");
+      d.textContent = `${s.ok ? "✔" : "✖"} [${s.stage}] ${s.detail}`; return d;
+    }));
+    $("call").textContent = body.tool ? JSON.stringify({ tool: body.tool, arguments: body.arguments }, null, 2) : "-";
+    $("result").textContent = body.result ? JSON.stringify(body.result, null, 2) : "-";
+  };
+</script>
+</body>
+</html>

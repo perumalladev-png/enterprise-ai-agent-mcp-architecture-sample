@@ -1,0 +1,7 @@
+[
+  { "id": "P-100", "name": "Laptop Pro 14",        "category": "Hardware", "unitPrice": 1499.00, "currency": "USD", "inStock": 42 },
+  { "id": "P-200", "name": "Wireless Headset",     "category": "Hardware", "unitPrice": 129.00,  "currency": "USD", "inStock": 310 },
+  { "id": "P-300", "name": "Cloud Storage 1TB",    "category": "Software", "unitPrice": 99.00,   "currency": "USD", "inStock": 9999 },
+  { "id": "P-400", "name": "Support Plan (Gold)",  "category": "Service",  "unitPrice": 499.00,  "currency": "USD", "inStock": 9999 },
+  { "id": "P-500", "name": "4K Monitor 27 inch",   "category": "Hardware", "unitPrice": 349.00,  "currency": "USD", "inStock": 0 }
+]

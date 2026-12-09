@@ -1,0 +1,7 @@
+[
+  { "name": "records.read",     "description": "View records (GET /records)" },
+  { "name": "quote.compute",    "description": "Run the computation engine (POST /compute/quote)" },
+  { "name": "workflow.start",   "description": "Start an async workflow, e.g. an approval (POST /workflow)" },
+  { "name": "workflow.read",    "description": "Read workflow status (GET /workflow/{id})" },
+  { "name": "admin.rbac.read",  "description": "View users, groups and permissions (GET /admin/rbac)" }
+]

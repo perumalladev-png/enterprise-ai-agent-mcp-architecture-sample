@@ -1,0 +1,33 @@
+name: ai-agent-mcp-sample
+
+services:
+  # 1. Chat UI + Agent (FastAPI MCP client, Skill, schema validation)
+  agent:
+    build: ./agent
+    ports: ["8000:8000"]
+    environment:
+      BACKEND_URL: http://backend-api:8080
+      MCP_URL: http://mcp-server:8100/mcp
+    depends_on: [mcp-server, backend-api]
+
+  # 2. MCP server: exposes backend + external API as agent tools
+  mcp-server:
+    build: ./mcp-server
+    ports: ["8100:8100"]
+    environment:
+      BACKEND_URL: http://backend-api:8080
+      EXTERNAL_API_URL: http://mock-external-api:8200
+    depends_on: [backend-api, mock-external-api]
+
+  # 3 + 4. Auth & RBAC layer + domain APIs (.NET 8, JSON data, Swagger at /swagger)
+  backend-api:
+    build: ./backend-api
+    ports: ["5000:8080"]
+    environment:
+      # Optional. Provide via .env / secret store; if empty a random per-process key is used.
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
+
+  # Integration adapter target: a mock third-party API
+  mock-external-api:
+    build: ./mock-external-api
+    ports: ["8200:8200"]

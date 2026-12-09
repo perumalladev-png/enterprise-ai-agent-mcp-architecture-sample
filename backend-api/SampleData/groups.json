@@ -1,0 +1,6 @@
+[
+  { "name": "Viewers",   "description": "Read-only access",              "permissions": [ "records.read" ] },
+  { "name": "SalesReps", "description": "Can price records",             "permissions": [ "records.read", "quote.compute", "workflow.read" ] },
+  { "name": "Managers",  "description": "Can price and start approvals", "permissions": [ "records.read", "quote.compute", "workflow.start", "workflow.read" ] },
+  { "name": "Admins",    "description": "Everything",                    "permissions": [ "*" ] }
+]

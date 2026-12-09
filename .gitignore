@@ -1,0 +1,45 @@
+# ---------- .NET ----------
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+*.userprefs
+.vs/
+TestResults/
+*.binlog
+appsettings.*.local.json
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------- Secrets / local config ----------
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+
+# ---------- IDE / OS ----------
+.vscode/
+.idea/
+.github/modernize/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Logs ----------
+*.log
+logs/
